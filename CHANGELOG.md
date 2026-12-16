@@ -42,6 +42,8 @@ Breaking changes (see docs/guides/upgrading-to-v2.md)
 
 Dependencies and maintenance
 
+- .NET Framework applications must build for a specific platform (for example `RuntimeIdentifier` `win-x64`) because SQLite's native library does not support AnyCPU there
+
 - Replaced WatsonORM with Microsoft.Data.Sqlite; v1 databases are migrated in place
 - All dependencies updated to the latest versions: Microsoft 11.0.1 packages (10.0.16 on net8.0; Microsoft.Data.Sqlite 11.0.1 on net10.0), Touchstone 1.1.0, xUnit v3 4.0.4, NUnit 5.0.0, NUnit3TestAdapter 6.4.0, Microsoft.NET.Test.Sdk 18.13.0
 - Central package management (`Directory.Packages.props`) and shared build settings (`Directory.Build.props`); library builds with warnings as errors and NuGet vulnerability auditing

@@ -20,6 +20,8 @@ Targets .NET Standard 2.1, .NET Framework 4.6.2, .NET 8 and .NET 10.
 dotnet add package OpenAuditLog
 ```
 
+> **.NET Framework:** SQLite's native library does not support AnyCPU builds on .NET Framework. Build your application for a specific platform, for example `<RuntimeIdentifier>win-x64</RuntimeIdentifier>` (or `<PlatformTarget>x64</PlatformTarget>`), so the matching `e_sqlite3.dll` is copied to the output. Otherwise opening the database fails with `BadImageFormatException`. .NET 8+ applications are unaffected.
+
 ## Quick start
 
 ```csharp

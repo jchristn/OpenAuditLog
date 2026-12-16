@@ -6,6 +6,13 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
 
+  <!-- SQLite's native library (SQLitePCLRaw 3.x) does not support AnyCPU on .NET Framework:
+       choose a platform so the matching e_sqlite3.dll is copied to the output. -->
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net462'">
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+  </PropertyGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\OpenAuditLog\OpenAuditLog.csproj" />
   </ItemGroup>
