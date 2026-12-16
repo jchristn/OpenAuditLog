@@ -5,7 +5,7 @@ VisualStudioVersion = 16.0.30711.63
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OpenAuditLog", "OpenAuditLog\OpenAuditLog.csproj", "{63C76678-B6C8-4FFC-8917-A9BAD51B85C4}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Test", "Test\Test.csproj", "{B2D6F6D8-0710-43C4-9A7E-8D71F79060AE}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Sample", "Sample\Sample.csproj", "{B2D6F6D8-0710-43C4-9A7E-8D71F79060AE}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Test.Shared", "Test.Shared\Test.Shared.csproj", "{D40CF0A3-F75B-4281-B031-197085A8598D}"
 EndProject

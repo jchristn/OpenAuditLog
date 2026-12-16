@@ -1,0 +1,14 @@
+- name: Getting started
+  href: getting-started.md
+- name: Architecture and guarantees
+  href: architecture.md
+- name: Configuration
+  href: configuration.md
+- name: Targets
+  href: targets.md
+- name: Integrity
+  href: integrity.md
+- name: Operations
+  href: operations.md
+- name: Upgrading to 2.0
+  href: upgrading-to-v2.md

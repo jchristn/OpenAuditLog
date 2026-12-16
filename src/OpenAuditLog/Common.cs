@@ -1,214 +1,153 @@
 ﻿namespace OpenAuditLog
 {
     using System;
-    using System.Collections.Generic;
+    using System.Globalization;
     using System.Text;
     using System.Text.Json;
     using System.Text.Json.Serialization;
 
     /// <summary>
-    /// Commonly-used static methods.
+    /// Shared serialization and conversion helpers.
     /// </summary>
     public static class Common
     {
-        #region Input
+        #region Private-Members
 
-#pragma warning disable CS1591 // Missing XML comment for publicly visible type or member
-        public static bool InputBoolean(string question, bool yesDefault)
-#pragma warning restore CS1591 // Missing XML comment for publicly visible type or member
+        private static readonly JsonSerializerOptions _CompactOptions = new JsonSerializerOptions
         {
-            Console.Write(question);
+            WriteIndented = false,
+            DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
+        };
 
-            if (yesDefault) Console.Write(" [Y/n]? ");
-            else Console.Write(" [y/N]? ");
-
-            string userInput = Console.ReadLine();
-
-            if (String.IsNullOrEmpty(userInput))
-            {
-                if (yesDefault) return true;
-                return false;
-            }
-
-            userInput = userInput.ToLower();
-
-            if (yesDefault)
-            {
-                if (
-                    (String.Compare(userInput, "n") == 0)
-                    || (String.Compare(userInput, "no") == 0)
-                   )
-                {
-                    return false;
-                }
-
-                return true;
-            }
-            else
-            {
-                if (
-                    (String.Compare(userInput, "y") == 0)
-                    || (String.Compare(userInput, "yes") == 0)
-                   )
-                {
-                    return true;
-                }
-
-                return false;
-            }
-        }
-
-#pragma warning disable CS1591 // Missing XML comment for publicly visible type or member
-        public static string InputString(string question, string defaultAnswer, bool allowNull)
-#pragma warning restore CS1591 // Missing XML comment for publicly visible type or member
+        private static readonly JsonSerializerOptions _PrettyOptions = new JsonSerializerOptions
         {
-            while (true)
-            {
-                Console.Write(question);
+            WriteIndented = true,
+            DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
+        };
 
-                if (!String.IsNullOrEmpty(defaultAnswer))
-                {
-                    Console.Write(" [" + defaultAnswer + "]");
-                }
-
-                Console.Write(" ");
-
-                string userInput = Console.ReadLine();
-
-                if (String.IsNullOrEmpty(userInput))
-                {
-                    if (!String.IsNullOrEmpty(defaultAnswer)) return defaultAnswer;
-                    if (allowNull) return null;
-                    else continue;
-                }
-
-                return userInput;
-            }
-        }
-
-#pragma warning disable CS1591 // Missing XML comment for publicly visible type or member
-        public static int InputInteger(string question, int defaultAnswer, bool positiveOnly, bool allowZero)
-#pragma warning restore CS1591 // Missing XML comment for publicly visible type or member
+        private static readonly string[] _DateFormats = new string[]
         {
-            while (true)
-            {
-                Console.Write(question);
-                Console.Write(" [" + defaultAnswer + "] ");
+            DateFormat,
+            "yyyy-MM-dd HH:mm:ss.fffffff",
+            "yyyy-MM-dd HH:mm:ss.fff",
+            "yyyy-MM-dd HH:mm:ss",
+            "O"
+        };
 
-                string userInput = Console.ReadLine();
+        #endregion
 
-                if (String.IsNullOrEmpty(userInput))
-                {
-                    return defaultAnswer;
-                }
+        #region Internal-Members
 
-                int ret = 0;
-                if (!Int32.TryParse(userInput, out ret))
-                {
-                    Console.WriteLine("Please enter a valid integer.");
-                    continue;
-                }
-
-                if (ret == 0)
-                {
-                    if (allowZero)
-                    {
-                        return 0;
-                    }
-                }
-
-                if (ret < 0)
-                {
-                    if (positiveOnly)
-                    {
-                        Console.WriteLine("Please enter a value greater than zero.");
-                        continue;
-                    }
-                }
-
-                return ret;
-            }
-        }
-
-#pragma warning disable CS1591 // Missing XML comment for publicly visible type or member
-        public static List<string> InputStringList(string question, bool allowEmpty)
-#pragma warning restore CS1591 // Missing XML comment for publicly visible type or member
-        {
-            List<string> ret = new List<string>();
-
-            while (true)
-            {
-                Console.Write(question);
-
-                Console.Write(" ");
-
-                string userInput = Console.ReadLine();
-
-                if (String.IsNullOrEmpty(userInput))
-                {
-                    if (ret.Count < 1 && !allowEmpty) continue;
-                    return ret;
-                }
-
-                ret.Add(userInput);
-            }
-        }
+        /// <summary>
+        /// Timestamp format used for persisted values.  Matches the format written by v1.x so existing databases remain readable and sortable.
+        /// </summary>
+        internal const string DateFormat = "yyyy-MM-dd HH:mm:ss.ffffff";
 
         #endregion
 
         #region Serialization
 
-#pragma warning disable CS1591 // Missing XML comment for publicly visible type or member
+        /// <summary>
+        /// Serialize an object to JSON, omitting null members.
+        /// </summary>
+        /// <param name="obj">Object to serialize.</param>
+        /// <param name="pretty">True to produce indented output.</param>
+        /// <returns>JSON string, or null if the object is null.</returns>
         public static string SerializeJson(object obj, bool pretty)
-#pragma warning restore CS1591 // Missing XML comment for publicly visible type or member
         {
             if (obj == null) return null;
-            string json;
-
-            if (pretty)
-            {
-                json = JsonSerializer.Serialize(obj, new JsonSerializerOptions
-                {
-                    WriteIndented = true,
-                    DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
-                });
-            }
-            else
-            {
-                json = JsonSerializer.Serialize(obj, new JsonSerializerOptions
-                {
-                    WriteIndented = false,
-                    DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
-                });
-            }
-
-            return json;
+            return JsonSerializer.Serialize(obj, pretty ? _PrettyOptions : _CompactOptions);
         }
 
-#pragma warning disable CS1591 // Missing XML comment for publicly visible type or member
+        /// <summary>
+        /// Deserialize JSON text.
+        /// </summary>
+        /// <typeparam name="T">Type.</typeparam>
+        /// <param name="json">JSON text.</param>
+        /// <returns>Instance.</returns>
         public static T DeserializeJson<T>(string json)
-#pragma warning restore CS1591 // Missing XML comment for publicly visible type or member
         {
             if (String.IsNullOrEmpty(json)) throw new ArgumentNullException(nameof(json));
             return JsonSerializer.Deserialize<T>(json);
         }
 
-#pragma warning disable CS1591 // Missing XML comment for publicly visible type or member
+        /// <summary>
+        /// Deserialize UTF-8 JSON bytes.
+        /// </summary>
+        /// <typeparam name="T">Type.</typeparam>
+        /// <param name="data">UTF-8 JSON bytes.</param>
+        /// <returns>Instance.</returns>
         public static T DeserializeJson<T>(byte[] data)
-#pragma warning restore CS1591 // Missing XML comment for publicly visible type or member
         {
             if (data == null || data.Length < 1) throw new ArgumentNullException(nameof(data));
             return JsonSerializer.Deserialize<T>(data);
         }
 
-#pragma warning disable CS1591 // Missing XML comment for publicly visible type or member
+        /// <summary>
+        /// Deep-copy an object by round-tripping it through JSON.
+        /// </summary>
+        /// <typeparam name="T">Type.</typeparam>
+        /// <param name="o">Object.</param>
+        /// <returns>Copy, or default if the object is null.</returns>
         public static T CopyObject<T>(object o)
-#pragma warning restore CS1591 // Missing XML comment for publicly visible type or member
         {
             if (o == null) return default(T);
             string json = SerializeJson(o, false);
-            T ret = DeserializeJson<T>(json);
-            return ret;
+            return DeserializeJson<T>(json);
+        }
+
+        #endregion
+
+        #region Internal-Helpers
+
+        /// <summary>
+        /// Normalize a timestamp to UTC.  Unspecified kinds are assumed to already be UTC.
+        /// </summary>
+        internal static DateTime ToUtc(DateTime dt)
+        {
+            if (dt.Kind == DateTimeKind.Utc) return dt;
+            if (dt.Kind == DateTimeKind.Local) return dt.ToUniversalTime();
+            return DateTime.SpecifyKind(dt, DateTimeKind.Utc);
+        }
+
+        /// <summary>
+        /// Format a timestamp for persistence.
+        /// </summary>
+        internal static string FormatDate(DateTime dt)
+        {
+            return ToUtc(dt).ToString(DateFormat, CultureInfo.InvariantCulture);
+        }
+
+        /// <summary>
+        /// Parse a persisted timestamp as UTC.
+        /// </summary>
+        internal static DateTime ParseDate(string value)
+        {
+            if (String.IsNullOrEmpty(value)) throw new ArgumentNullException(nameof(value));
+
+            DateTimeStyles styles = DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal;
+            if (DateTime.TryParseExact(value, _DateFormats, CultureInfo.InvariantCulture, styles, out DateTime ret)) return ret;
+            return DateTime.Parse(value, CultureInfo.InvariantCulture, styles);
+        }
+
+        /// <summary>
+        /// Lower-case hexadecimal encoding.
+        /// </summary>
+        internal static string ToHex(byte[] data)
+        {
+            if (data == null) return null;
+            StringBuilder sb = new StringBuilder(data.Length * 2);
+            foreach (byte b in data) sb.Append(b.ToString("x2", CultureInfo.InvariantCulture));
+            return sb.ToString();
+        }
+
+        /// <summary>
+        /// Truncate a string to a maximum length.
+        /// </summary>
+        internal static string Truncate(string value, int maxLength)
+        {
+            if (value == null || value.Length <= maxLength) return value;
+            return value.Substring(0, maxLength);
         }
 
         #endregion

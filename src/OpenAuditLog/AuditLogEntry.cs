@@ -1,85 +1,96 @@
 ﻿namespace OpenAuditLog
 {
     using System;
-    using System.Text.Json.Serialization;
 
     /// <summary>
-    /// Audit log entry.
+    /// An audit log event.  Reference-typed fields (identity, source, target, resource, metadata) accept any
+    /// JSON-serializable object; after persistence they are delivered to targets as JSON DOM values.
     /// </summary>
     public class AuditLogEntry
     {
         #region Public-Members
 
         /// <summary>
-        /// GUID.
+        /// Unique identifier for the event.  Shared by every per-target copy of the event.
         /// </summary>
         public string GUID { get; set; } = Guid.NewGuid().ToString();
 
         /// <summary>
-        /// GUID.
+        /// GUID of the target this copy of the event is being delivered to.  Populated by the emitter.
         /// </summary>
         public string TargetGUID { get; set; } = null;
 
         /// <summary>
-        /// Identity of the originator of the request.
+        /// Who performed the action (user, service principal, API key, etc).
         /// </summary>
         public object Identity { get; set; } = null;
 
         /// <summary>
-        /// Event source.
+        /// Where the action originated (IP address, host, application, etc).
         /// </summary>
         public object Source { get; set; } = null;
-        
+
         /// <summary>
-        /// Event target.
+        /// What the action was performed against.
         /// </summary>
         public object Target { get; set; } = null;
 
         /// <summary>
-        /// Resource on the target with which the source was attempting to interact.
+        /// The resource involved in the action.
         /// </summary>
         public object Resource { get; set; } = null;
-        
+
         /// <summary>
-        /// Type of event.
+        /// Event type, for example Login, Read, Write, Delete.
         /// </summary>
         public string Type { get; set; } = null;
 
         /// <summary>
-        /// Indicates the result of the operation.
+        /// Outcome of the action.
         /// </summary>
         public EventResult Result { get; set; } = EventResult.Unknown;
 
         /// <summary>
-        /// Amount of data involved in the event.
+        /// Length of any content involved in the action.
         /// </summary>
         public long ContentLength { get; set; } = 0;
 
         /// <summary>
-        /// User-supplied metadata.
+        /// Arbitrary additional data.
         /// </summary>
         public object Metadata { get; set; } = null;
 
         /// <summary>
-        /// The maximum number of attempts allowed to send this event.
+        /// Maximum delivery attempts per target.  Assigned by AddEvent.
         /// </summary>
         public int MaxAttempts { get; set; } = 0;
 
         /// <summary>
-        /// Timestamp in UTC from the creation of the event.
+        /// Creation timestamp, in UTC.
         /// </summary>
-        public DateTime CreatedUtc { get; set; } = DateTime.Now.ToUniversalTime();
+        public DateTime CreatedUtc { get; set; } = DateTime.UtcNow;
 
-        #endregion
+        /// <summary>
+        /// Position of the event in the tamper-evident hash chain.  Zero when integrity chaining is disabled.
+        /// </summary>
+        public long Sequence { get; set; } = 0;
 
-        #region Private-Members
+        /// <summary>
+        /// Integrity hash of the event (SHA-256, or HMAC-SHA-256 when a key is configured).  Null when integrity chaining is disabled.
+        /// </summary>
+        public string Hash { get; set; } = null;
+
+        /// <summary>
+        /// Integrity hash of the previous event in the chain.  Null for the first event or when integrity chaining is disabled.
+        /// </summary>
+        public string PreviousHash { get; set; } = null;
 
         #endregion
 
         #region Constructors-and-Factories
 
         /// <summary>
-        /// Instantiate the object.
+        /// Instantiate.
         /// </summary>
         public AuditLogEntry()
         {
@@ -87,16 +98,16 @@
         }
 
         /// <summary>
-        /// Instantiate the object.
+        /// Instantiate.
         /// </summary>
-        /// <param name="metadata">User-supplied metadata.</param>
-        /// <param name="identity">Identity of the event originator.</param>
-        /// <param name="source">Event source.</param>
-        /// <param name="target">Event target.</param>
-        /// <param name="resource">Resource on the target with which the source was attempting to interact.</param>
-        /// <param name="eventType">Type of event.</param>
-        /// <param name="eventResult">Result of the event.</param>
-        /// <param name="contentLength">Amount of data involved in the event.</param>
+        /// <param name="identity">Identity.</param>
+        /// <param name="source">Source.</param>
+        /// <param name="target">Target.</param>
+        /// <param name="resource">Resource.</param>
+        /// <param name="metadata">Metadata.</param>
+        /// <param name="eventType">Event type.</param>
+        /// <param name="eventResult">Event result.</param>
+        /// <param name="contentLength">Content length.</param>
         public AuditLogEntry(
             object identity = null,
             object source = null,
@@ -116,10 +127,6 @@
             Result = eventResult;
             ContentLength = contentLength;
         }
-         
-        #endregion
-
-        #region Public-Methods
 
         #endregion
     }

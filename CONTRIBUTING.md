@@ -19,6 +19,25 @@ Please follow these guidelines when submitting pull requests (PRs):
 
 Please ensure that the code in your PR follows a style similar to that of the project.  If you find a material discrepancy between the style followed by the project and a de facto standard style given the project language and framework, please let us know so we can amend and make our code more maintainable.
 
+## Development
+
+Requirements: the .NET 8 and .NET 10 SDKs.
+
+```
+dotnet build src/OpenAuditLog.sln
+dotnet run --project src/Test.Automated -f net10.0           # all suites, readable summary
+dotnet run --project src/Test.Automated -f net10.0 -- --suite delivery
+dotnet test src/Test.Xunit                                    # each case reported individually
+dotnet test src/Test.Xunit -f net10.0 /p:CollectCoverage=true "/p:Include=[OpenAuditLog]*"
+dotnet tool restore && dotnet docfx docs/docfx.json --serve   # documentation site
+```
+
+- Tests live in `src/Test.Shared` as Touchstone descriptors and run under the console runner, xUnit and NUnit. Add new tests there.
+- Package versions are managed centrally in `src/Directory.Packages.props`; do not put versions in project files.
+- The library builds with warnings as errors and requires XML documentation on public members.
+- CI runs on Linux, Windows and macOS, enforces 90% line coverage, and fails on vulnerable packages.
+- Releases are published by pushing a `vX.Y.Z` tag (requires the `NUGET_API_KEY` repository secret).
+
 ## Asking Questions
 
 Prior to asking questions, please review closed issues and wiki pages.  If your question is not answered in either of those places, please feel free to file an issue!  This will also help us to build out documentation.

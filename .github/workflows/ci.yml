@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Build and test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ ubuntu-latest, windows-latest, macos-latest ]
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+
+      - name: Restore
+        run: dotnet restore src/OpenAuditLog.sln
+
+      - name: Build
+        run: dotnet build src/OpenAuditLog.sln -c Release --no-restore
+
+      - name: Touchstone runner (net8.0)
+        run: dotnet run --project src/Test.Automated -c Release -f net8.0 --no-build
+
+      - name: Touchstone runner (net10.0)
+        run: dotnet run --project src/Test.Automated -c Release -f net10.0 --no-build
+
+      - name: NUnit host
+        run: dotnet test src/Test.Nunit -c Release --no-build
+
+      - name: xUnit host with coverage gate
+        run: >
+          dotnet test src/Test.Xunit -c Release -f net10.0
+          /p:CollectCoverage=true /p:CoverletOutputFormat=cobertura
+          "/p:Include=[OpenAuditLog]*" /p:Threshold=90 /p:ThresholdType=line
+
+      - name: Sample (net10.0)
+        run: dotnet run --project src/Sample -c Release -f net10.0 --no-build
+
+      - name: Sample on .NET Framework 4.6.2
+        if: runner.os == 'Windows'
+        run: dotnet run --project src/Sample -c Release -f net462 --no-build
+
+  audit:
+    name: Vulnerable package audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+
+      - name: Restore
+        run: dotnet restore src/OpenAuditLog.sln
+
+      - name: Fail on vulnerable packages
+        shell: bash
+        run: |
+          dotnet list src/OpenAuditLog.sln package --vulnerable --include-transitive | tee audit.txt
+          if grep -q "has the following vulnerable packages" audit.txt; then
+            echo "::error::Vulnerable packages found"
+            exit 1
+          fi

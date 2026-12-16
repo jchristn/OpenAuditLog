@@ -1,0 +1,38 @@
+name: Release
+
+# Publishes OpenAuditLog to NuGet when a version tag (for example v2.0.0) is pushed.
+# Requires a repository secret named NUGET_API_KEY.
+on:
+  push:
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+
+      - name: Build (also packs .nupkg and .snupkg)
+        run: dotnet build src/OpenAuditLog.sln -c Release
+
+      - name: Test
+        run: |
+          dotnet run --project src/Test.Automated -c Release -f net8.0 --no-build
+          dotnet run --project src/Test.Automated -c Release -f net10.0 --no-build
+
+      - name: Push to NuGet
+        run: >
+          dotnet nuget push "src/OpenAuditLog/bin/Release/*.nupkg"
+          --api-key "${{ secrets.NUGET_API_KEY }}"
+          --source https://api.nuget.org/v3/index.json
+          --skip-duplicate

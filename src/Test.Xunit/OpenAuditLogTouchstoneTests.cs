@@ -1,31 +1,34 @@
 namespace Test.Xunit
 {
-    using System.Collections.Generic;
     using System.Threading.Tasks;
     using Test.Shared;
-    using Touchstone.Core;
-    using Touchstone.XunitAdapter;
+    using Touchstone.Xunit3Adapter;
     using global::Xunit;
 
     /// <summary>
-    /// xUnit host for the shared OpenAuditLog Touchstone suites.
+    /// xUnit v3 host for the shared OpenAuditLog Touchstone suites.  Each shared case is reported as its own test.
     /// </summary>
-    public sealed class OpenAuditLogTouchstoneTests : TouchstoneFactBase
+    public sealed class OpenAuditLogTouchstoneTests
     {
-        /// <inheritdoc />
-        protected override IReadOnlyList<TestSuiteDescriptor> Suites
+        /// <summary>
+        /// One theory row per shared case.
+        /// </summary>
+        /// <returns>Theory data.</returns>
+        public static TheoryData<TouchstoneXunit3Case> Cases()
         {
-            get { return OpenAuditLogSuites.All; }
+            return TouchstoneXunit3Cases.From<OpenAuditLogSuiteProvider>();
         }
 
         /// <summary>
-        /// Run all shared tests.
+        /// Run one shared case.
         /// </summary>
+        /// <param name="testCase">Case.</param>
         /// <returns>Task.</returns>
-        [Fact]
-        public async Task RunAll()
+        [Theory]
+        [MemberData(nameof(Cases))]
+        public Task Run(TouchstoneXunit3Case testCase)
         {
-            await RunAllAsync();
+            return TouchstoneXunit3.ExecuteAsync(testCase, TestContext.Current.CancellationToken);
         }
     }
 }

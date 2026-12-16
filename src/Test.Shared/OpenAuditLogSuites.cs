@@ -13,7 +13,7 @@ namespace Test.Shared
     /// every test; the Touchstone console runner (Test.Automated), the xUnit adapter
     /// (Test.Xunit), and the NUnit adapter (Test.Nunit) all execute these same descriptors.
     /// </summary>
-    public static class OpenAuditLogSuites
+    public static partial class OpenAuditLogSuites
     {
         #region Public-Members
 
@@ -36,7 +36,24 @@ namespace Test.Shared
                     ConfigurationSuite(),
                     TargetManagementSuite(),
                     EventSuite(),
-                    EmitterSuite()
+                    EmitterSuite(),
+                    RegressionSuite(),
+                    OptionsSuite(),
+                    DeliverySuite(),
+                    DeadLetterSuite(),
+                    HistorySuite(),
+                    StoreContractSuite("store-sqlite", "SqliteAuditLogStore contract", () => new SqliteStoreFixture()),
+                    StoreContractSuite("store-memory", "InMemoryAuditLogStore contract", () => new MemoryStoreFixture()),
+                    SqliteSuite(),
+                    IntegritySuite(),
+                    RedactionSuite(),
+                    FormatterSuite(),
+                    TargetsSuite(),
+                    TelemetrySuite(),
+                    LoggingSuite(),
+                    DependencyInjectionSuite(),
+                    ConcurrencySuite(),
+                    InternalsSuite()
                 };
             }
         }
@@ -805,12 +822,12 @@ namespace Test.Shared
                         }
                         return Task.CompletedTask;
                     }),
-                    new TestCaseDescriptor(suiteId, "add_event_no_targets_returns_guid", "AddEvent with no targets still returns a GUID", _ =>
+                    new TestCaseDescriptor(suiteId, "add_event_no_targets_throws", "AddEvent with no registered targets throws instead of silently dropping the event", _ =>
                     {
                         using (TempAuditLog t = new TempAuditLog())
                         {
-                            string guid = t.Log.AddEvent(new AuditLogEntry { Type = "Orphan" });
-                            Assert(!String.IsNullOrEmpty(guid), "AddEvent should return a GUID even with no targets.");
+                            AssertThrows<InvalidOperationException>(() => t.Log.AddEvent(new AuditLogEntry { Type = "Orphan" }), "AddEvent with no targets should throw.");
+                            Assert(t.Log.GetPendingCount() == 0, "Nothing should have been persisted.");
                         }
                         return Task.CompletedTask;
                     }),

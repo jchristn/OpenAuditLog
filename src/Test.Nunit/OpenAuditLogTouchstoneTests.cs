@@ -8,25 +8,29 @@ namespace Test.Nunit
     using Touchstone.NunitAdapter;
 
     /// <summary>
-    /// NUnit host for the shared OpenAuditLog Touchstone suites.
+    /// NUnit host for the shared OpenAuditLog Touchstone suites.  Each shared case is reported as its own test.
     /// </summary>
     [TestFixture]
-    public sealed class OpenAuditLogTouchstoneTests : TouchstoneNunitBase
+    public sealed class OpenAuditLogTouchstoneTests
     {
-        /// <inheritdoc />
-        protected override IReadOnlyList<TestSuiteDescriptor> Suites
+        /// <summary>
+        /// One NUnit test per shared case.
+        /// </summary>
+        /// <returns>Test cases.</returns>
+        public static IEnumerable<TestCaseData> Cases()
         {
-            get { return OpenAuditLogSuites.All; }
+            return TouchstoneNunitCases.From(OpenAuditLogSuites.All);
         }
 
         /// <summary>
-        /// Run all shared tests.
+        /// Run one shared case.
         /// </summary>
+        /// <param name="testCase">Case.</param>
         /// <returns>Task.</returns>
-        [Test]
-        public async Task RunAll()
+        [TestCaseSource(nameof(Cases))]
+        public Task Run(TestCaseDescriptor testCase)
         {
-            await RunAllAsync().ConfigureAwait(false);
+            return TouchstoneNunit.ExecuteAsync(testCase, null, null, TestContext.CurrentContext.CancellationToken);
         }
     }
 }

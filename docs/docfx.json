@@ -1,0 +1,40 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dotnet/docfx/main/schemas/docfx.schema.json",
+  "metadata": [
+    {
+      "src": [
+        {
+          "src": "../src/OpenAuditLog",
+          "files": [ "OpenAuditLog.csproj" ]
+        }
+      ],
+      "properties": {
+        "TargetFramework": "net10.0"
+      },
+      "output": "api"
+    }
+  ],
+  "build": {
+    "content": [
+      { "files": [ "index.md", "toc.yml" ] },
+      { "files": [ "guides/**.md", "guides/toc.yml" ] },
+      { "files": [ "api/**.yml", "api/index.md" ] }
+    ],
+    "resource": [
+      { "files": [ "images/**" ] }
+    ],
+    "output": "_site",
+    "template": [ "default", "modern" ],
+    "globalMetadata": {
+      "_appName": "OpenAuditLog",
+      "_appTitle": "OpenAuditLog",
+      "_appLogoPath": "images/logo.png",
+      "_appFaviconPath": "images/logo.png",
+      "_enableSearch": true,
+      "_gitContribute": {
+        "repo": "https://github.com/jchristn/OpenAuditLog",
+        "branch": "main"
+      }
+    }
+  }
+}

@@ -56,9 +56,9 @@ namespace Test.Automated
             Console.WriteLine("OpenAuditLog Touchstone runner");
             Console.WriteLine();
             Console.WriteLine("Usage:");
-            Console.WriteLine("  dotnet run --project src/Test.Automated/Test.Automated.csproj");
-            Console.WriteLine("  dotnet run --project src/Test.Automated/Test.Automated.csproj -- --suite emitter");
-            Console.WriteLine("  dotnet run --project src/Test.Automated/Test.Automated.csproj -- --test round_trip");
+            Console.WriteLine("  dotnet run --project src/Test.Automated/Test.Automated.csproj -f net10.0");
+            Console.WriteLine("  dotnet run --project src/Test.Automated/Test.Automated.csproj -f net10.0 -- --suite emitter");
+            Console.WriteLine("  dotnet run --project src/Test.Automated/Test.Automated.csproj -f net10.0 -- --test round_trip");
             Console.WriteLine();
             Console.WriteLine("Options:");
             Console.WriteLine("  --suite <text>   Only run suites whose id contains <text> (case-insensitive).");
