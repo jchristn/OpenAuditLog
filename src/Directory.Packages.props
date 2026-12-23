@@ -31,10 +31,10 @@
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <PackageVersion Include="NUnit" Version="5.0.0" />
     <PackageVersion Include="NUnit3TestAdapter" Version="6.4.0" />
-    <PackageVersion Include="Touchstone.Cli" Version="1.1.0" />
-    <PackageVersion Include="Touchstone.Core" Version="1.1.0" />
-    <PackageVersion Include="Touchstone.NunitAdapter" Version="1.1.0" />
-    <PackageVersion Include="Touchstone.Xunit3Adapter" Version="1.1.0" />
+    <PackageVersion Include="Touchstone.Cli" Version="1.1.1" />
+    <PackageVersion Include="Touchstone.Core" Version="1.1.1" />
+    <PackageVersion Include="Touchstone.NunitAdapter" Version="1.1.1" />
+    <PackageVersion Include="Touchstone.Xunit3Adapter" Version="1.1.1" />
     <PackageVersion Include="coverlet.msbuild" Version="10.1.1" />
     <PackageVersion Include="xunit.v3.mtp-off" Version="4.0.4" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
